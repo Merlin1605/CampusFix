@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head">
+  <h1>{% if user.is_staff %}Toate sesizările{% else %}Sesizările mele{% endif %}</h1>
+  <a class="btn" href="{% url 'ticket_create' %}">Sesizare nouă</a>
+</div>
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Caută titlu sau sală" aria-label="Caută">
+  <select name="status" aria-label="Status">
+    <option value="">Orice status</option>
+    {% for value, label in statuses %}<option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <select name="category" aria-label="Categorie">
+    <option value="">Orice categorie</option>
+    {% for value, label in categories %}<option value="{{ value }}"{% if value == category %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="btn quiet">Filtrează</button>
+</form>
+{% if page.object_list %}
+<ul class="tickets">
+  {% for t in page %}
+  <li><a href="{% url 'ticket_detail' t.pk %}">
+    {% if t.thumbnail_blob %}<img src="{% url 'ticket_photo' t.pk 'miniatura' %}" alt="" loading="lazy">
+    {% else %}<span class="noimg">{{ t.get_photo_state_display }}</span>{% endif %}
+    <span class="info">
+      <strong>{{ t.title }}</strong>
+      <span class="muted">{{ t.room }} · {{ t.get_category_display }}{% if user.is_staff %} · {{ t.author.username }}{% endif %}</span>
+      <span class="muted">{{ t.created_at|date:"j M Y, H:i" }}</span>
+    </span>
+    <span class="tag {{ t.status }}">{{ t.get_status_display }}</span>
+  </a></li>
+  {% endfor %}
+</ul>
+{% if page.has_other_pages %}
+<nav class="pages" aria-label="Pagini">
+  {% if page.has_previous %}<a href="?{{ querystring }}&amp;page={{ page.previous_page_number }}">Înapoi</a>{% endif %}
+  <span>{{ page.number }} din {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?{{ querystring }}&amp;page={{ page.next_page_number }}">Înainte</a>{% endif %}
+</nav>
+{% endif %}
+{% elif q or status or category %}<p class="empty">Nicio sesizare nu corespunde filtrelor. <a href="{% url 'ticket_list' %}">Șterge filtrele</a></p>
+{% else %}<p class="empty">Nu există sesizări încă. Ai văzut ceva stricat? <a href="{% url 'ticket_create' %}">Trimite prima sesizare</a></p>
+{% endif %}
+{% endblock %}

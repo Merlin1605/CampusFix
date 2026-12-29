@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Cont nou{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Cont nou</h1>
+  <form method="post">{% csrf_token %}{% include "tickets/_fields.html" %}<button class="btn">Creează contul</button></form>
+  <p>Ai deja cont? <a href="{% url 'login' %}">Autentifică-te</a></p>
+</div>
+{% endblock %}

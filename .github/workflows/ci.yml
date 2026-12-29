@@ -1,0 +1,31 @@
+name: CI
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_DB: campusfix, POSTGRES_USER: campusfix, POSTGRES_PASSWORD: campusfix }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env: { DEBUG: "true", DB_SSLMODE: disable }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r web/requirements.txt -r functions/requirements.txt
+      - run: python manage.py makemigrations --check
+        working-directory: web
+      - run: python manage.py test
+        working-directory: web
+      - run: python -m unittest -v
+        working-directory: functions
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check && terraform init -backend=false && terraform validate
+        working-directory: infra

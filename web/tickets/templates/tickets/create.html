@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Sesizare nouă{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Sesizare nouă</h1>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}{% include "tickets/_fields.html" %}
+    <button class="btn">Trimite sesizarea</button>
+  </form>
+</div>
+{% endblock %}

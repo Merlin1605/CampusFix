@@ -1,0 +1,29 @@
+{% load static %}<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sesizări{% endblock %} · CampusFix</title>
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="{% url 'ticket_list' %}">Campus<b>Fix</b></a>
+    {% if user.is_authenticated %}
+    <nav>
+      <a href="{% url 'ticket_list' %}">Sesizări</a>
+      {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administrare</a>{% endif %}
+      <span class="who">{{ user.username }}{% if user.is_staff %} (admin){% endif %}</span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Ieșire</button></form>
+    </nav>
+    {% endif %}
+  </div>
+</header>
+<main class="wrap">
+  {% for message in messages %}<p class="msg {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

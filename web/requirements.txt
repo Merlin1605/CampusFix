@@ -1,0 +1,9 @@
+Django==5.2.*
+gunicorn==23.*
+psycopg2-binary==2.9.*
+whitenoise==6.*
+Pillow>=11,<13
+azure-identity==1.*
+azure-storage-blob==12.*
+azure-storage-queue==12.*
+azure-monitor-opentelemetry==1.*

@@ -1,0 +1,36 @@
+# Tot sistemul, local: docker compose up --build  ->  http://localhost:8000
+x-env: &env
+  DEBUG: "true"
+  FAULT_INJECTION: "true"
+  DB_HOST: db
+  DB_NAME: campusfix
+  DB_USER: campusfix
+  DB_PASSWORD: campusfix
+  DB_SSLMODE: disable
+  ADMIN_USERNAME: admin
+  ADMIN_PASSWORD: admin-local
+  # Cheia publică, documentată de Microsoft, a emulatorului Azurite. Nu e un secret.
+  AZURE_STORAGE_CONNECTION_STRING: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;QueueEndpoint=http://azurite:10001/devstoreaccount1;"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: campusfix, POSTGRES_USER: campusfix, POSTGRES_PASSWORD: campusfix }
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U campusfix"], interval: 3s, retries: 20 }
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --skipApiVersionCheck --location /data
+    volumes: [blobdata:/data]
+  web:
+    build: ./web
+    command: sh -c "python manage.py init_local_storage && sh startup.sh"
+    environment: *env
+    ports: ["8000:8000"]
+    depends_on: { db: { condition: service_healthy }, azurite: { condition: service_started } }
+  worker:
+    build: ./functions
+    environment: *env
+    depends_on: { web: { condition: service_started } }
+
+volumes: { dbdata: {}, blobdata: {} }

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+staticfiles/
+dist/
+.terraform/
+*.tfstate*
+*.tfvars
+tfplan
+.env
+local.settings.json

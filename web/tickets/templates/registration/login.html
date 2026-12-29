@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Autentificare{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Autentificare</h1>
+  <p class="muted">Raportează ce s-a stricat în facultate și urmărește până se repară.</p>
+  <form method="post">{% csrf_token %}{% include "tickets/_fields.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn">Intră în cont</button></form>
+  <p>Nu ai cont? <a href="{% url 'register' %}">Creează unul</a></p>
+</div>
+{% endblock %}

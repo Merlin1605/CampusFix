@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket.title }}{% endblock %}
+{% block head %}{% if ticket.photo_state == "pending" and not user.is_staff %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>{{ ticket.title }}</h1><span class="tag {{ ticket.status }}">{{ ticket.get_status_display }}</span>
+</div>
+<p class="muted">#{{ ticket.pk }} · {{ ticket.room }} · {{ ticket.get_category_display }} · {{ ticket.author.username }} · {{ ticket.created_at|date:"j M Y, H:i" }}</p>
+<div class="detail">
+  <section>
+    <a href="{% url 'ticket_photo' ticket.pk 'original' %}">
+    {% if ticket.thumbnail_blob %}<img src="{% url 'ticket_photo' ticket.pk 'miniatura' %}" alt="Poza sesizării">
+    {% else %}<span class="noimg big">{{ ticket.get_photo_state_display }}</span>{% endif %}</a>
+    <p class="help">Poză: {{ ticket.get_photo_state_display|lower }}. <a href="{% url 'ticket_photo' ticket.pk 'original' %}">Vezi originalul</a></p>
+    {% if ticket.description %}<p>{{ ticket.description|linebreaksbr }}</p>{% endif %}
+  </section>
+  <section>
+    {% if user.is_staff %}
+    <h2>Schimbă statusul</h2>
+    <form method="post" action="{% url 'ticket_status' ticket.pk %}">
+      {% csrf_token %}
+      <div class="field"><label for="comment">Comentariu <span class="muted">(opțional)</span></label>
+      <input id="comment" name="comment" maxlength="300"></div>
+      {% for s in ticket.next_statuses %}<button class="btn" name="status" value="{{ s.value }}">Mută în „{{ s.label }}”</button>{% endfor %}
+    </form>
+    {% endif %}
+    <h2>Istoric</h2>
+    <ol class="history">
+      {% for h in history %}<li><strong>{{ h.get_status_display }}</strong>
+        <span class="muted">{{ h.changed_at|date:"j M, H:i" }} · {{ h.changed_by.username }}</span>
+        {% if h.comment %}<br>{{ h.comment }}{% endif %}</li>{% endfor %}
+    </ol>
+  </section>
+</div>
+{% endblock %}
