@@ -25,7 +25,7 @@ RG=$(out resource_group)
 
 "$PYTHON" scripts/package.py web dist/web.zip
 "$PYTHON" scripts/package.py functions dist/functions.zip
-az webapp deploy -g "$RG" -n "$(out web_app)" --src-path dist/web.zip --type zip --timeout 900000
+az webapp deploy -g "$RG" -n "$(out web_app)" --src-path dist/web.zip --type zip --track-status false
 az functionapp deployment source config-zip -g "$RG" -n "$(out function_app)" --src dist/functions.zip --build-remote true
 
 URL=$(out url)
